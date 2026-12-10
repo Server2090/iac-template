@@ -1,194 +1,86 @@
-# CS3 IaC Lab — Ansible Project
+# CS3 IaC Lab: Infrastructure as Code with Ansible
 
-Infrastructure as Code lab for the CS3 Cybersecurity Club.
-Applies security hardening and deploys a web server to the local Kali machine
-using Ansible, targeting `localhost`.
+Turn a plain Debian or Kali server into a **hardened web server**, using one
+command and code you can read, version and test.
 
-Based on the real CS3-Infra `common` role at https://github.com/Server2090/CS3-Infra
+- **hardening** role: SSH keys only, a firewall, fail2ban, kernel settings, and a login banner.
+- **webserver** role: nginx with security headers and a page built from server facts.
+- **tests/verify.yml**: proves the server really ended up that way.
 
----
-
-## Project Structure
+## The lab: two computers
 
 ```
-ansible-lab/
-├── ansible.cfg              ← Ansible settings (inventory path, output format, etc.)
-├── requirements.yml         ← Collection dependencies
-├── site.yml                 ← Master playbook — entry point for everything
-├── .gitignore               ← Files Git must never track (keys, secrets, logs)
-│
-├── inventory/
-│   └── hosts.yml            ← Target: localhost (no SSH needed)
-│
-└── roles/
-    ├── hardening/           ← Baseline security hardening
-    │   ├── handlers/
-    │   │   └── main.yml     ← SSH restart, fail2ban restart, GRUB update
-    │   ├── tasks/
-    │   │   ├── main.yml     ← Ordered entry point: includes all task files
-    │   │   ├── packages.yml ← Install ufw, fail2ban, openssh-server
-    │   │   ├── sysctl.yml   ← Kernel hardening parameters
-    │   │   ├── ipv6.yml     ← Disable IPv6 (sysctl + GRUB)
-    │   │   ├── ssh.yml      ← Harden sshd_config from template
-    │   │   ├── fail2ban.yml ← SSH brute force protection
-    │   │   ├── firewall.yml ← UFW: deny in, allow out, allow SSH
-    │   │   └── motd.yml     ← Login banner
-    │   ├── templates/
-    │   │   └── sshd_config.j2  ← Hardened SSH config with Jinja2 variables
-    │   └── vars/
-    │       └── main.yml     ← ALL config values — edit here, not in tasks
-    │
-    └── webserver/           ← Nginx web server deployment
-        ├── handlers/
-        │   └── main.yml     ← Nginx reload/restart
-        ├── tasks/
-        │   ├── main.yml     ← Entry point: packages → firewall → configure → service
-        │   ├── packages.yml ← Install nginx
-        │   ├── firewall.yml ← Open port 80 in UFW
-        │   ├── configure.yml ← Document root, site config, index.html
-        │   └── service.yml  ← Ensure nginx is running and enabled
-        ├── templates/
-        │   ├── nginx_site.conf.j2  ← Virtual host config with security headers
-        │   └── index.html.j2       ← Landing page using Ansible facts
-        └── vars/
-            └── main.yml     ← nginx_port, document_root, page title, etc.
+ ┌───────────────────┐        SSH (key)        ┌───────────────────┐
+ │  control          │ ──────────────────────▶ │  target           │
+ │  you + Ansible    │   "make it look like    │  the server being │
+ │  + this repo      │    site.yml says"       │  set up           │
+ └───────────────────┘                         └───────────────────┘
 ```
 
----
+Start with **[labs/01-setup.md](labs/01-setup.md)**. Then do
+[Lab 2](labs/02-first-run.md), [Lab 3](labs/03-make-a-change.md), and the
+[challenges](labs/challenges.md).
 
-## Prerequisites
-
-Kali Linux (2024.x or 2025.x) with internet access.
-
----
-
-## Setup (run once)
+No lab VMs? Build both from code with [Vagrant](https://developer.hashicorp.com/vagrant) and VirtualBox:
 
 ```bash
-# 1. Update apt and install Ansible
-sudo apt update
-sudo apt install -y ansible
-
-# 2. Verify installation
-ansible --version
-
-# 3. Clone the repo (or copy the ansible-lab folder to your home directory)
-cd ~
-git clone https://github.com/Server2090/CS3-Infra.git cs3-lab
-cd cs3-lab/ansible-lab
-
-# 4. Initialise git tracking for your own changes
-git init
-git add .
-git commit -m "Initial commit: lab starting point"
-
-# 5. Install collections (already bundled with apt ansible on Kali,
-#    but run this as a safety net and in any other environment)
-ansible-galaxy collection install -r requirements.yml
+vagrant up                # control = 192.168.56.10, target = 192.168.56.11
+vagrant ssh control       # the repo is at /vagrant; the target's password is "vagrant"
 ```
 
----
-
-## Usage
+## Everyday commands (run on the control node)
 
 ```bash
-# Always dry-run first — see what WOULD change without touching anything
-ansible-playbook site.yml --check --diff
-
-# Apply everything
-ansible-playbook site.yml
-
-# Apply only the hardening role
-ansible-playbook site.yml --tags hardening
-
-# Apply only the webserver role
-ansible-playbook site.yml --tags webserver
-
-# Apply a single task group (e.g. just SSH hardening)
-ansible-playbook site.yml --tags hardening_ssh
-
-# List all tasks without running them
-ansible-playbook site.yml --list-tasks
-
-# Verbose output for debugging
-ansible-playbook site.yml -v
-ansible-playbook site.yml -vvv   # very verbose — shows every module call
+ansible all -m ping                              # can Ansible reach the target?
+ansible-playbook site.yml                        # build and fix everything
+ansible-playbook site.yml --check --diff         # dry run: show what WOULD change
+ansible-playbook site.yml --tags webserver       # run just one role
+ansible-playbook site.yml --tags hardening_ssh   # or just one part of it
+ansible-playbook site.yml --list-tasks           # list every task, run nothing
+ansible-playbook tests/verify.yml                # check the result
+./scripts/test.sh                                # lint + apply + idempotence + verify
 ```
 
----
+If your target user needs a password for `sudo`, add `-K`.
 
-## Configuration
+## What's where
 
-**All tunable values live in `vars/main.yml` files — never in task files.**
-
-| File | Controls |
-|---|---|
-| `roles/hardening/vars/main.yml` | SSH port, fail2ban thresholds, sysctl params, banner text |
-| `roles/webserver/vars/main.yml` | Nginx port, document root, page title |
-
-To make a change:
-1. Edit the relevant `vars/main.yml`
-2. Run `ansible-playbook site.yml --check --diff` to preview
-3. Run `ansible-playbook site.yml` to apply
-4. `git add . && git commit -m "describe your change"`
-
----
-
-## Verification Commands
-
-```bash
-# Kernel parameters
-sysctl net.ipv6.conf.all.disable_ipv6   # should be 1
-sysctl net.ipv4.tcp_syncookies           # should be 1
-cat /etc/sysctl.d/99-cs3-hardening.conf
-
-# Firewall
-sudo ufw status verbose
-
-# fail2ban
-sudo systemctl status fail2ban
-sudo fail2ban-client status sshd
-
-# SSH
-sudo sshd -T | grep -E "passwordauthentication|permitrootlogin|maxauthtries"
-
-# Nginx
-sudo systemctl status nginx
-sudo nginx -t
-firefox http://localhost &
+```
+ansible.cfg              Ansible settings for this folder (which inventory, roles path)
+inventory/hosts.yml      WHICH machines: the target's IP and user   ← edit this
+site.yml                 WHAT to do: apply the hardening, then the webserver role
+roles/
+  hardening/
+    defaults/main.yml    every setting (ports, fail2ban limits, sysctl list)  ← tweak these
+    tasks/main.yml       table of contents → packages, sysctl, ssh, fail2ban, firewall, motd
+    templates/           sshd_config.j2, ssh_jail.conf.j2 (files with {{ blanks }})
+    handlers/main.yml    restart SSH or fail2ban, only when their config changed
+  webserver/
+    defaults/main.yml    port, folder, page title
+    tasks/main.yml       → packages, firewall, configure, service
+    templates/           nginx_site.conf.j2, index.html.j2
+tests/verify.yml         read-only checks of the finished server
+scripts/test.sh          the full test, in order
+.github/workflows/       the same test on every push (GitHub Actions)
+Vagrantfile              builds the two lab VMs
+labs/                    step-by-step labs and challenges
 ```
 
----
+## Rules of the road
 
-## Git Workflow
+1. **Settings go in `defaults/main.yml`.** Tasks never hard-code values. You
+   can override any setting at run time: `-e nginx_port=8080`.
+2. **Never fix the server by hand.** Change the code, then run the playbook.
+3. **A second run must say `changed=0`.** If it doesn't, the code isn't
+   idempotent yet.
+4. **Commit every working change.** Git is the history of your server.
 
-```bash
-# After every working change — save your progress
-git add .
-git commit -m "Short description of what you changed and why"
+## Requirements
 
-# See what has changed since last commit
-git status
-git diff
+- Control node: Ansible 2.15 or newer (`sudo apt install ansible`). The
+  Debian/Kali package already includes the two collections in
+  `requirements.yml`. Anywhere else, run
+  `ansible-galaxy collection install -r requirements.yml`.
+- Target: Debian 12/13 or Kali, reachable over SSH with sudo rights.
 
-# See commit history
-git log --oneline
-```
-
----
-
-## Relation to CS3-Infra
-
-This lab reproduces a subset of what runs on the real CS3 server:
-
-| CS3-Infra (production) | This lab |
-|---|---|
-| `ansible/roles/common/tasks/ipv6.yml` | `roles/hardening/tasks/ipv6.yml` |
-| `ansible/roles/common/tasks/ssh.yml` | `roles/hardening/tasks/ssh.yml` |
-| `ansible/roles/common/tasks/fail2ban/` | `roles/hardening/tasks/fail2ban.yml` |
-| `ansible/roles/common/tasks/firewall/` | `roles/hardening/tasks/firewall.yml` |
-| `ansible/roles/common/tasks/sysctl/` | `roles/hardening/tasks/sysctl.yml` |
-
-The production version uses remote SSH targets, SOPS-encrypted secrets, and
-the OS-dispatch pattern to support multiple distros. The lab simplifies to
-`localhost` and Kali/Debian only — the concepts are identical.
+Based on the `common` role of [CS3-Infra](https://github.com/Server2090/CS3-Infra).
