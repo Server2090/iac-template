@@ -1,33 +1,17 @@
 # {{ ansible_managed }}
-# This file is managed by Ansible.
-# Source: roles/hardening/templates/ssh_jail.conf.j2
-# Variables: roles/hardening/vars/main.yml
-# Apply changes: ansible-playbook site.yml -t hardening_fail2ban
+# fail2ban "jail" for SSH. Source: roles/hardening/templates/ssh_jail.conf.j2
 
 [sshd]
-enabled  = true
-# enabled = activate this jail. fail2ban will start monitoring SSH.
+enabled   = true
+port      = {{ ssh_port }}
 
-port     = {{ fail2ban_ssh_port | default(ssh_port) }}
-# The port fail2ban watches and bans on.
-# Must match the port SSH actually listens on.
+# Modern Debian and Kali log to the systemd journal, not /var/log/auth.log,
+# so fail2ban must read the journal.
+backend   = systemd
 
-filter   = sshd
-# filter = which regex pattern file to use for parsing log lines.
-# "sshd" refers to /etc/fail2ban/filter.d/sshd.conf which ships
-# with fail2ban and already knows how to parse SSH log messages.
+# Ban by adding a UFW rule, the same firewall the rest of this role uses.
+banaction = ufw
 
-logpath  = /var/log/auth.log
-# The log file fail2ban monitors for failed auth attempts.
-# On Debian/Kali, SSH logs here. On RedHat it would be
-# /var/log/secure -- another reason to use per-OS task files
-# in a cross-platform role.
-
-maxretry = {{ fail2ban_maxretry }}
-# Ban after this many failures. Value from vars/main.yml.
-
-findtime = {{ fail2ban_findtime }}
-# Count failures within this window (seconds). From vars/main.yml.
-
-bantime  = {{ fail2ban_bantime }}
-# Ban duration in seconds. From vars/main.yml.
+maxretry  = {{ fail2ban_maxretry }}   # failures allowed...
+findtime  = {{ fail2ban_findtime }}   # ...within this many seconds...
+bantime   = {{ fail2ban_bantime }}    # ...then banned for this many seconds
