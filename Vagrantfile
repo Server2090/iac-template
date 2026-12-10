@@ -24,6 +24,6 @@ Vagrant.configure("2") do |config|
     control.vm.hostname = "control"
     control.vm.network "private_network", ip: "192.168.56.10"
     # The repo folder on your laptop shows up inside the VM at /vagrant.
-    control.vm.provision "shell", inline: "apt-get update -qq && apt-get install -y -qq ansible git sshpass"
+    control.vm.provision "shell", inline: "apt-get update -qq && apt-get install -y -qq ansible git sshpass nmap curl"
   end
 end
