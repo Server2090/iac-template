@@ -1,27 +1,26 @@
 ---
 # roles/webserver/tasks/main.yml
-# Deploys and configures an Nginx web server.
-# Runs after the hardening role, so UFW is already active.
-# This role adds an HTTP allow rule on top of the existing firewall.
-#
-# Order:
+# The table of contents for the webserver role, in order:
 #   1. packages  — install nginx
-#   2. firewall  — open port 80 BEFORE nginx starts serving traffic
-#   3. configure — write virtual host config and document root
-#   4. service   — ensure nginx is running with the new config
+#   2. firewall  — open the web port
+#   3. configure — site config + the web page
+#   4. service   — make sure nginx is running
+#
+# import_tasks (not include_tasks) so each tag below reaches every task
+# inside the file — see roles/hardening/tasks/main.yml for the details.
 
 - name: Install Nginx
-  ansible.builtin.include_tasks: packages.yml
-  tags: [webserver, webserver_packages]
+  ansible.builtin.import_tasks: packages.yml
+  tags: [webserver_packages]
 
 - name: Open HTTP port in firewall
-  ansible.builtin.include_tasks: firewall.yml
-  tags: [webserver, webserver_firewall]
+  ansible.builtin.import_tasks: firewall.yml
+  tags: [webserver_firewall]
 
-- name: Configure Nginx virtual host and content
-  ansible.builtin.include_tasks: configure.yml
-  tags: [webserver, webserver_configure]
+- name: Configure Nginx site and web page
+  ansible.builtin.import_tasks: configure.yml
+  tags: [webserver_configure]
 
-- name: Ensure Nginx service is running
-  ansible.builtin.include_tasks: service.yml
-  tags: [webserver, webserver_service]
+- name: Ensure Nginx is running
+  ansible.builtin.import_tasks: service.yml
+  tags: [webserver_service]
