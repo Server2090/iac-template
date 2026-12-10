@@ -1,0 +1,19 @@
+---
+# Settings for yamllint (checks YAML formatting).
+extends: default
+ignore: |
+  .ansible/
+  .vagrant/
+rules:
+  braces:
+    max-spaces-inside: 1
+  line-length:
+    max: 120
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: disable   # we line up teaching comments freely
+  truthy:
+    check-keys: false
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true

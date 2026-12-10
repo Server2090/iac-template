@@ -65,3 +65,7 @@ venv/
 # ── Vagrant ──
 .vagrant/
 # Local VM state and private keys made by "vagrant up".
+
+# ── Tool caches ──
+.ansible/
+# Collections that ansible-lint downloads for itself.
