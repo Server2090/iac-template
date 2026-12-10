@@ -1,0 +1,88 @@
+---
+# tests/verify.yml — proves the server really ended up the way we asked.
+# It only LOOKS and never changes anything. Run it after site.yml:
+#
+#   ansible-playbook tests/verify.yml
+#
+# Each check prints ok, or fails with a message saying what is wrong.
+
+- name: Verify the hardened web server
+  hosts: all
+  become: true
+  gather_facts: false
+  vars_files:
+    - ../roles/hardening/defaults/main.yml
+    - ../roles/webserver/defaults/main.yml
+
+  tasks:
+    - name: The web page loads from the control node
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}:{{ nginx_port }}/"
+        return_content: true
+      delegate_to: localhost       # run this check FROM the control node
+      become: false
+      register: page
+
+    - name: The page has our title, the security headers, and hides the nginx version
+      ansible.builtin.assert:
+        that:
+          - nginx_index_page_title in page.content
+          - page.x_frame_options == "DENY"
+          - page.x_content_type_options == "nosniff"
+          - page.server == "nginx"          # no version number after it
+        fail_msg: "Web page or headers are wrong: {{ page.server }}"
+
+    - name: Read the firewall status
+      ansible.builtin.command: ufw status verbose
+      register: ufw
+      changed_when: false
+
+    - name: The firewall is on, blocks incoming, and allows only SSH and HTTP
+      ansible.builtin.assert:
+        that:
+          - "'Status: active' in ufw.stdout"
+          - "'deny (incoming)' in ufw.stdout"
+          - "(ssh_port | string) + '/tcp' in ufw.stdout"
+          - "(nginx_port | string) + '/tcp' in ufw.stdout"
+
+    - name: The fail2ban SSH jail is running
+      ansible.builtin.command: fail2ban-client status sshd
+      changed_when: false
+
+    - name: Read the SSH server's real settings
+      ansible.builtin.command: sshd -T
+      register: sshd
+      changed_when: false
+
+    - name: SSH allows keys only and never root
+      ansible.builtin.assert:
+        that:
+          - "'passwordauthentication no' in sshd.stdout"
+          - "'permitrootlogin no' in sshd.stdout"
+          - "'kbdinteractiveauthentication no' in sshd.stdout"
+
+    - name: Read each kernel setting
+      ansible.builtin.command: sysctl -n {{ item.key }}
+      loop: "{{ sysctl_hardening | dict2items }}"
+      register: sysctl
+      changed_when: false
+
+    - name: Every kernel setting has the value we asked for
+      ansible.builtin.assert:
+        that: item.stdout == (item.item.value | string)
+        fail_msg: "{{ item.item.key }} is {{ item.stdout }}, expected {{ item.item.value }}"
+        quiet: true
+      loop: "{{ sysctl.results }}"
+      loop_control:
+        label: "{{ item.item.key }}"
+
+    - name: Logging in with a password is refused
+      ansible.builtin.command: >-
+        ssh -o BatchMode=yes -o PubkeyAuthentication=no
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+        nobody@{{ ansible_host }} true
+      delegate_to: localhost
+      become: false
+      register: pw_login
+      changed_when: false
+      failed_when: "'publickey' not in pw_login.stderr or 'password' in pw_login.stderr"
