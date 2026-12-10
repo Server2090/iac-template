@@ -4,7 +4,7 @@
 
 ```bash
 sudo apt update
-sudo apt install -y ansible git nmap curl
+sudo apt install -y ansible git nmap curl wget gpg
 ansible --version          # should print "ansible [core 2.xx]"
 ```
 
