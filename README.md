@@ -17,7 +17,7 @@ command and code you can read, version and test.
  └───────────────────┘                         └───────────────────┘
 ```
 
-Start with **[labs/01-setup.md](labs/01-setup.md)**. Then do
+Start with **[labs/00-install.md](labs/00-install.md)** (Ansible + VSCodium), then [Lab 1](labs/01-setup.md),
 [Lab 2](labs/02-first-run.md), [Lab 3](labs/03-make-a-change.md), and the
 [challenges](labs/challenges.md).
 

@@ -7,7 +7,7 @@ You have two VMs:
 | **control** | You type commands here. Ansible is installed here. | The chef |
 | **target** | The server Ansible sets up. You never log into it to configure it by hand. | The kitchen |
 
-Everything below runs on the **control** VM.
+Everything below runs on the **control** VM. Did [Lab 0](00-install.md) first? Good.
 
 ## 1. Get the code
 
