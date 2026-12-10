@@ -33,7 +33,7 @@ vagrant ssh control       # the repo is at /vagrant; the target's password is "v
 ```bash
 ansible all -m ping                              # can Ansible reach the target?
 ansible-playbook site.yml                        # build and fix everything
-ansible-playbook site.yml --check --diff         # dry run: show what WOULD change
+ansible-playbook site.yml --check --diff         # dry run (works after the first real run)
 ansible-playbook site.yml --tags webserver       # run just one role
 ansible-playbook site.yml --tags hardening_ssh   # or just one part of it
 ansible-playbook site.yml --list-tasks           # list every task, run nothing

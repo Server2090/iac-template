@@ -1,8 +1,8 @@
 ---
 # roles/hardening/tasks/fail2ban.yml
 # fail2ban watches SSH logins. Too many failures from one IP = that IP
-# gets banned at the firewall for a while. Think: a bouncer with a
-# three-strikes rule.
+# gets banned at the firewall for a while. Think: "too many strikes and
+# you're out" (5 strikes by default — see defaults/main.yml).
 
 - name: Write fail2ban SSH jail configuration
   ansible.builtin.template:

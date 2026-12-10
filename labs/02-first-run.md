@@ -9,7 +9,7 @@ curl -I http://TARGET_IP     # is there a web server? (probably not yet)
 
 Write down what you see.
 
-## 2. Dry run: what WOULD change?
+## 2. Read the recipe before cooking
 
 ```bash
 ansible-playbook site.yml --list-tasks   # the recipe, step by step
@@ -47,7 +47,13 @@ curl -I http://TARGET_IP     # "Server: nginx" with no version number. Why does 
 ssh -o PubkeyAuthentication=no USER@TARGET_IP   # try a password login. What happens?
 ```
 
-Open `http://TARGET_IP` in a browser too. Every value on that page came from Ansible.
+The SSH attempt fails instantly with `Permission denied (publickey)`. It never even
+asks for a password, and that's the point.
+
+Port 111 (rpcbind) disappeared even though we never mentioned it. The service is
+still running, but the firewall's default is "deny", so nobody can reach it.
+
+Open `http://TARGET_IP` in a browser too (any machine on the lab network works, or use `curl http://TARGET_IP`). Every value on that page came from Ansible.
 
 ## 6. Prove it worked
 

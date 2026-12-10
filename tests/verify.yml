@@ -30,14 +30,14 @@
           - page.x_frame_options == "DENY"
           - page.x_content_type_options == "nosniff"
           - page.server == "nginx"          # no version number after it
-        fail_msg: "Web page or headers are wrong: {{ page.server }}"
+        fail_msg: "Wrong title or missing security headers. Server header was: {{ page.server }}"
 
     - name: Read the firewall status
       ansible.builtin.command: ufw status verbose
       register: ufw
       changed_when: false
 
-    - name: The firewall is on, blocks incoming, and allows only SSH and HTTP
+    - name: The firewall is on, blocks incoming, and has rules for SSH and HTTP
       ansible.builtin.assert:
         that:
           - "'Status: active' in ufw.stdout"

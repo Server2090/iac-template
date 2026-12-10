@@ -17,6 +17,13 @@ cd iac-template
 ls -R roles | head -40     # look around: every folder has a job
 ```
 
+Tell Git who you are (it stamps this on every save point):
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
 ## 2. Point Ansible at YOUR target
 
 Open `inventory/hosts.yml` and set `ansible_host` (the target's IP) and
@@ -34,7 +41,7 @@ your machine.
 
 ```bash
 ssh-keygen -t ed25519            # press Enter for every question
-ssh-copy-id USER@TARGET_IP       # type the target's password ONE last time
+ssh-copy-id USER@TARGET_IP       # answer "yes", then type the target's password ONE last time
 ssh USER@TARGET_IP               # should log in with NO password. Then: exit
 ```
 

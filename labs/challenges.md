@@ -9,6 +9,9 @@ For every challenge, prove it worked:
 2. Running it **again** gives `changed=0`.
 3. You can show the result on the target, with a command or in the browser.
 
+"On the target" means `ssh USER@TARGET_IP` from the control VM. Most checks need
+`sudo`.
+
 Commit each challenge with Git when it works.
 
 ---
@@ -51,11 +54,13 @@ has, using `ansible_facts`.
 Ansible knows, run `ansible target -m setup | less`.
 
 ### 🏴 8. Blue team (stretch)
-From the **control** VM, fail an SSH login on purpose until fail2ban bans you.
+From the **control** VM, fail SSH logins on purpose until fail2ban bans you.
+(Logging in as a user that doesn't exist counts as a failure.)
 Then:
 - prove you are banned
 - find the ban rule in the firewall
 - unban yourself
 
 *Hint:* you'll need another way into the target while you're banned (its VM
-console). Try `fail2ban-client` and `ufw status numbered`.
+console). Try `sudo fail2ban-client` and `sudo ufw status numbered`.
+⚠️ While you're banned (1 hour by default), Ansible can't reach the target either.

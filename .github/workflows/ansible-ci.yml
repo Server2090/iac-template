@@ -15,15 +15,22 @@ jobs:
       - name: Get the code
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Versions pinned so a new release can't turn CI red by itself.
       - name: Install Ansible and the linters
         run: |
-          pip install ansible-core ansible-lint yamllint
+          pip install "ansible-core>=2.19,<2.20" "ansible-lint>=26,<27" "yamllint>=1.35,<2"
           ansible-galaxy collection install -r requirements.yml
 
       # There is no second VM here, so the runner is its own target.
       - name: Use this runner as the target
         run: |
           cat > inventory/hosts.yml <<'INV'
+          ---
           all:
             hosts:
               target:

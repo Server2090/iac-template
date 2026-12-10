@@ -2,7 +2,7 @@
 # site.yml — the main playbook. This is the file you run:
 #
 #   ansible-playbook site.yml                       # do everything
-#   ansible-playbook site.yml --check --diff        # dry run: show what WOULD change
+#   ansible-playbook site.yml --check --diff        # dry run (after the first real run)
 #   ansible-playbook site.yml --tags webserver      # only the webserver role
 #   ansible-playbook site.yml --tags hardening_ssh  # only the SSH part
 #   ansible-playbook site.yml --list-tasks          # list every task, run nothing
