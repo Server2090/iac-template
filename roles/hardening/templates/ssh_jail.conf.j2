@@ -1,5 +1,7 @@
 # {{ ansible_managed }}
 # fail2ban "jail" for SSH. Source: roles/hardening/templates/ssh_jail.conf.j2
+# NOTE: in this file format, comments must be on their OWN line.
+# "maxretry = 5  # comment" would break fail2ban.
 
 [sshd]
 enabled   = true
@@ -12,6 +14,8 @@ backend   = systemd
 # Ban by adding a UFW rule, the same firewall the rest of this role uses.
 banaction = ufw
 
-maxretry  = {{ fail2ban_maxretry }}   # failures allowed...
-findtime  = {{ fail2ban_findtime }}   # ...within this many seconds...
-bantime   = {{ fail2ban_bantime }}    # ...then banned for this many seconds
+# Ban an IP after "maxretry" failed logins within "findtime" seconds,
+# for "bantime" seconds.
+maxretry  = {{ fail2ban_maxretry }}
+findtime  = {{ fail2ban_findtime }}
+bantime   = {{ fail2ban_bantime }}
