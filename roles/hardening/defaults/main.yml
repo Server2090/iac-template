@@ -1,0 +1,56 @@
+---
+# roles/hardening/defaults/main.yml
+# Every setting for the hardening role lives here — the "factory settings".
+# Tasks and templates read these names; they never hard-code values.
+#
+# Why defaults/ and not vars/?  defaults/ has the LOWEST priority, so you
+# can override any of these without editing this file, e.g.
+#   ansible-playbook site.yml -e fail2ban_maxretry=3
+# Values in vars/ would beat your inventory and be much harder to change.
+
+# ── SSH ──
+ssh_port: 22
+ssh_permit_root_login: "no"           # root may never log in over SSH
+ssh_password_authentication: "no"     # keys only — password guessing is useless
+ssh_max_auth_tries: 3
+ssh_login_grace_time: 30              # seconds
+ssh_client_alive_interval: 300        # check idle clients every 5 min...
+ssh_client_alive_count_max: 2         # ...drop them after 2 missed checks
+
+# ── fail2ban ──
+fail2ban_maxretry: 5      # 5 failed logins...
+fail2ban_findtime: 600    # ...within 10 minutes...
+fail2ban_bantime: 3600    # ...= banned for 1 hour
+
+# ── Kernel (sysctl) settings ──
+sysctl_hardening:
+  # Drop packets whose source address could not really be on that
+  # interface (blocks IP spoofing).
+  net.ipv4.conf.all.rp_filter: 1
+  net.ipv4.conf.default.rp_filter: 1
+  # Ignore "use this other router instead" (ICMP redirect) messages,
+  # and never send them — we are not a router.
+  net.ipv4.conf.all.accept_redirects: 0
+  net.ipv4.conf.default.accept_redirects: 0
+  net.ipv4.conf.all.send_redirects: 0
+  net.ipv4.conf.default.send_redirects: 0
+  # Ignore packets that choose their own route through the network.
+  net.ipv4.conf.all.accept_source_route: 0
+  # Ignore pings sent to a whole network at once (smurf attacks).
+  net.ipv4.icmp_echo_ignore_broadcasts: 1
+  # Survive SYN floods without running out of memory.
+  net.ipv4.tcp_syncookies: 1
+  # Randomise memory addresses every run (ASLR) — breaks many exploits.
+  kernel.randomize_va_space: 2
+  # Only root may read kernel messages (dmesg), which can leak addresses.
+  kernel.dmesg_restrict: 1
+  # Turn IPv6 off. We only use IPv4, so it is one less thing to secure.
+  net.ipv6.conf.all.disable_ipv6: 1
+  net.ipv6.conf.default.disable_ipv6: 1
+
+# ── Login banner ──
+motd_banner: |
+  ************************************************************
+  *          CS3 Cybersecurity Club — Lab Machine            *
+  *     Authorized use only. All activity is monitored.      *
+  ************************************************************

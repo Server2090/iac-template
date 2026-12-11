@@ -1,0 +1,9 @@
+---
+# roles/webserver/defaults/main.yml
+# Settings for the webserver role. Change them here, or override them
+# on the command line:  ansible-playbook site.yml -e nginx_port=8000
+
+nginx_port: 80                          # the firewall rule follows this too
+nginx_site_name: cs3lab                 # used for the config file name
+nginx_document_root: /var/www/cs3lab    # where the web page files live
+nginx_index_page_title: CS3 Cybersecurity Club

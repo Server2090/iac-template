@@ -1,0 +1,11 @@
+---
+# Settings for ansible-lint (a spell-checker for Ansible code).
+profile: production
+skip_list:
+  # Wants every role variable prefixed with the role name
+  # (webserver_nginx_port). Correct for big shared roles, but too noisy
+  # for a two-role teaching project.
+  - var-naming[no-role-prefix]
+exclude_paths:
+  - .ansible/
+  - .vagrant/

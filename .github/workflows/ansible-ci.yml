@@ -1,0 +1,47 @@
+---
+# .github/workflows/ansible-ci.yml
+# A robot proofreader: on every push and pull request, GitHub starts a
+# fresh Ubuntu VM, builds a server with our playbook, and tests it.
+# A red X on the pull request means "don't merge this yet".
+
+name: Ansible CI
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Versions pinned so a new release can't turn CI red by itself.
+      - name: Install Ansible and the linters
+        run: |
+          pip install "ansible-core>=2.19,<2.20" "ansible-lint>=26,<27" "yamllint>=1.35,<2"
+          ansible-galaxy collection install -r requirements.yml
+
+      # There is no second VM here, so the runner is its own target.
+      - name: Use this runner as the target
+        run: |
+          cat > inventory/hosts.yml <<'INV'
+          ---
+          all:
+            hosts:
+              target:
+                ansible_host: 127.0.0.1
+                ansible_connection: local
+          INV
+          # Ubuntu starts SSH "on demand" (ssh.socket); use the normal service instead.
+          sudo systemctl disable --now ssh.socket || true
+          sudo mkdir -p /run/sshd
+
+      - name: Run the full test
+        env:
+          ANSIBLE_BECOME_ASK_PASS: "false"   # the runner has passwordless sudo
+        run: ./scripts/test.sh

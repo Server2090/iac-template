@@ -1,9 +1,8 @@
 <!DOCTYPE html>
 <!--
-  Managed by Ansible — do not edit manually.
-  Changes belong in roles/webserver/vars/main.yml (for variables)
-  or roles/webserver/templates/index.html.j2 (for structure/content).
-  Apply changes: ansible-playbook site.yml -t webserver_configure
+  {{ ansible_managed }}
+  Source: roles/webserver/templates/index.html.j2
+  Apply changes: ansible-playbook site.yml --tags webserver_configure
 -->
 <html lang="en">
 <head>
@@ -11,9 +10,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ nginx_index_page_title }}</title>
     <!--
-      {{ nginx_index_page_title }} is a Jinja2 variable.
-      Ansible replaces it with the value from vars/main.yml
-      when rendering this template. The browser never .
+      The {{ '{{ ... }}' }} parts are Jinja2 variables. Ansible fills them in
+      BEFORE copying this file to the server, so the browser only ever sees
+      the finished text. Try "View Source" in your browser.
     -->
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -63,13 +62,12 @@
         <p>This page was deployed by an Ansible playbook as part of the CS3 Infrastructure as Code lab.</p>
         <p>Every line of configuration that built this server is tracked in version control.</p>
         <div class="details">
-            <p><span>Server:</span> {{ ansible_hostname }}</p>
             <!--
-              ansible_hostname is a "magic variable" — Ansible collects
-              it automatically from the target machine via gather_facts.
-              No need to define it in vars/main.yml — it is always available.
+              ansible_facts = information Ansible collected from the server
+              itself at the start of the run ("Gathering Facts").
             -->
-            <p><span>OS:</span> {{ ansible_distribution }} {{ ansible_distribution_version }}</p>
+            <p><span>Server:</span> {{ ansible_facts['hostname'] }}</p>
+            <p><span>OS:</span> {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}</p>
             <p><span>Web server:</span> Nginx</p>
             <p><span>Port:</span> {{ nginx_port }}</p>
             <p><span>Document root:</span> {{ nginx_document_root }}</p>

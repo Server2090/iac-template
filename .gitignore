@@ -61,3 +61,11 @@ venv/
 *.log
 # Log files grow unboundedly and contain runtime data, not config.
 # Track the config that generates logs, not the logs themselves.
+
+# ── Vagrant ──
+.vagrant/
+# Local VM state and private keys made by "vagrant up".
+
+# ── Tool caches ──
+.ansible/
+# Collections that ansible-lint downloads for itself.
