@@ -13,6 +13,7 @@
 ADD_USER = <<~SHELL
   useradd -m -s /bin/bash -G sudo debian
   echo "debian:debian" | chpasswd
+  sed -i "s/^127.0.1.1.*/127.0.1.1\t$(hostname)/" /etc/hosts   # so sudo can find its own name
 SHELL
 
 Vagrant.configure("2") do |config|
