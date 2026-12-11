@@ -24,8 +24,8 @@ Start with **[labs/00-install.md](labs/00-install.md)** (Ansible + VSCodium), th
 No lab VMs? Build both from code with [Vagrant](https://developer.hashicorp.com/vagrant) and VirtualBox:
 
 ```bash
-vagrant up                # control = 192.168.56.10, target = 192.168.56.11
-vagrant ssh control       # the repo is at /vagrant; the target's password is "vagrant"
+vagrant up    # "debian" laptop (desktop) = 192.168.56.10, fresh target = 192.168.56.11
+              # both log in as  debian / debian
 ```
 
 ## Everyday commands (run on the control node)
@@ -41,7 +41,7 @@ ansible-playbook tests/verify.yml                # check the result
 ./scripts/test.sh                                # lint + apply + idempotence + verify
 ```
 
-If your target user needs a password for `sudo`, add `-K`.
+Every run first asks `BECOME password:`. That's the target's sudo password (set in `ansible.cfg`).
 
 ## What's where
 

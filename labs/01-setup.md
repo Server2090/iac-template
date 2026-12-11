@@ -55,5 +55,5 @@ ansible all -m ping
 
 `pong` means Ansible can reach the target and run Python on it. 🎉
 
-> If your target user needs a password for `sudo`, add `-K` to every
-> `ansible-playbook` command in these labs. Ansible will ask you for it once.
+> Every `ansible-playbook` run starts by asking `BECOME password:`. Type the
+> target user's **sudo password**. Ansible needs root to change files in `/etc`.
