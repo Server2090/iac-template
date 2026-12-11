@@ -1,66 +1,189 @@
-# Challenges — your turn
+# Challenges — build on top of what you made
 
-There's no step-by-step here. Use the hints, the comments in the code, and
-`ansible-doc <module>`, for example `ansible-doc community.general.ufw`.
+Each challenge adds something **real** to your server. You don't get the code,
+but you do get exactly what to build. Use the existing roles as examples: almost
+everything you need already appears somewhere in `roles/`.
 
-For every challenge, prove it worked:
-
-1. The playbook finishes with `failed=0`.
+**Done means all three of these:**
+1. `ansible-playbook site.yml` finishes with `failed=0`.
 2. Running it **again** gives `changed=0`.
-3. You can show the result on the target, with a command or in the browser.
-
-"On the target" means `ssh USER@TARGET_IP` from the control VM. Most checks need
-`sudo`.
+3. You can **prove** it with the check command listed in the challenge.
 
 Commit each challenge with Git when it works.
 
+Useful everywhere:
+- `ansible-doc <module>` shows the manual and examples for a module, e.g. `ansible-doc ansible.builtin.user`.
+- "On the target" means `ssh debian@TARGET_IP` from your laptop VM.
+
 ---
 
-### 🟢 1. No-edit title change
-Change the web page title **without editing any file**.
-*Hint:* look at the comments at the top of `roles/webserver/defaults/main.yml`.
+## 1. 🟢 Two more kernel settings
 
-### 🟢 2. Stricter bouncer
-Make fail2ban ban an IP after **3** failed logins instead of 5, and for
-**10 minutes** instead of 1 hour.
-*Hint:* which file holds the "factory settings"? Prove it worked with
-`sudo fail2ban-client get sshd maxretry` on the target.
+Add these two settings to the `sysctl_hardening` list in
+`roles/hardening/defaults/main.yml`:
 
-### 🟡 3. One more kernel setting
-Hide kernel memory addresses from normal users by setting `kernel.kptr_restrict` to `2`.
-*Hint:* you should **not** need to touch any task file. Why not?
+| Setting | Value | What it does |
+|---|---|---|
+| `net.ipv4.conf.all.log_martians` | `1` | Logs packets with impossible ("martian") source addresses, so spoofing attempts show up in the kernel log |
+| `kernel.kptr_restrict` | `2` | Hides kernel memory addresses from every user, so exploits can't read where the kernel lives |
 
-### 🟡 4. Move the website to port 8080
-The site should load at `http://TARGET_IP:8080`.
-*Hint:* the firewall rule follows the port by itself. Then run `nmap` again.
-Is port 80 **still** open? Why would Ansible leave it open, and how do you close it?
+**Prove it (on the target):**
+```bash
+sudo sysctl net.ipv4.conf.all.log_martians kernel.kptr_restrict
+```
+Also run `ansible-playbook tests/verify.yml`. It checks your new settings
+automatically. Why?
 
-### 🟡 5. Break it on purpose
-In `roles/hardening/templates/sshd_config.j2`, change `Port {{ ssh_port }}` to
-`Port banana`, then run the playbook.
-What happened? Are you locked out of the target? Which line in `roles/hardening/tasks/ssh.yml`
-saved you? Undo the change afterwards.
+**Think:** you didn't touch `tasks/sysctl.yml` at all. Why did it still work?
 
-### 🔴 6. Your own role
-Make a new role called `tools` that installs `htop`, `tree` and `curl` on the
-target. Make it run from `site.yml` with the tag `tools`.
-*Hint:* a role can be as small as one folder and one file:
-`roles/tools/tasks/main.yml`.
+---
 
-### 🔴 7. A second page
-Add an `about.html` page that shows the target's IP address and how much RAM it
-has, using `ansible_facts`.
-*Hint:* copy how `index.html.j2` is built and deployed. To see every fact
-Ansible knows, run `ansible target -m setup | less`.
+## 2. 🟡 A `users` role: accounts for your team
 
-### 🏴 8. Blue team (stretch)
-From the **control** VM, fail SSH logins on purpose until fail2ban bans you.
-(Logging in as a user that doesn't exist counts as a failure.)
-Then:
-- prove you are banned
-- find the ban rule in the firewall
-- unban yourself
+Make a new role, `roles/users/`, that creates:
 
-*Hint:* you'll need another way into the target while you're banned (its VM
-console). Try `sudo fail2ban-client` and `sudo ufw status numbered`.
-⚠️ While you're banned (1 hour by default), Ansible can't reach the target either.
+| What | Details |
+|---|---|
+| Group | `ctf` |
+| User `alice` | shell `/bin/bash`, groups `ctf` **and** `sudo` (she's the team captain) |
+| User `bob` | shell `/bin/bash`, group `ctf` |
+
+Rules:
+- Put the list of users in `roles/users/defaults/main.yml` as a variable
+  called `lab_users`. The task should **loop** over it, so adding a third person
+  means adding one line of data and no new tasks.
+- Add a third play to `site.yml` that runs the role, with the tag `users`.
+
+**Prove it (on the target):**
+```bash
+id alice     # groups should include ctf and sudo
+id bob       # groups should include ctf only
+```
+
+**Hints:** `ansible-doc ansible.builtin.group`, `ansible-doc ansible.builtin.user`
+(look at `groups` and `append`). For the loop, look at how `tasks/sysctl.yml`
+does it.
+
+---
+
+## 3. 🟡 A second website: the CTF scoreboard
+
+Make a new role, `roles/scoreboard/`, that serves a second site **next to** the
+first one:
+
+| What | Value |
+|---|---|
+| Port | `8080` |
+| Files folder | `/var/www/scoreboard` |
+| Nginx config name | `scoreboard` (in `sites-available`, linked in `sites-enabled`) |
+| Page | `index.html` built from a template `scoreboard.html.j2` |
+
+The page must show a table of teams built from this variable in
+`roles/scoreboard/defaults/main.yml`:
+
+```yaml
+scoreboard_teams:
+  - name: Red Team
+    points: 300
+  - name: Blue Team
+    points: 450
+  - name: Purple Team
+    points: 200
+```
+
+Don't forget the firewall. Port 8080 is closed until you open it.
+
+**Prove it:**
+```bash
+curl http://TARGET_IP:8080      # shows all three teams
+nmap -Pn TARGET_IP              # 22, 80 and 8080 open
+```
+
+**Hints:**
+- Copy the shape of `roles/webserver/`: tasks, templates, handlers, defaults.
+- A Jinja2 loop in a template looks like this:
+  ```
+  {% for team in scoreboard_teams %} ... {{ team.name }} ... {% endfor %}
+  ```
+- A role can only use its **own** handlers, unless it runs in the same play.
+
+**Bonus:** sort the teams so the highest score is first. Look up the Jinja2
+`sort` filter.
+
+---
+
+## 4. 🔴 A file server with Samba
+
+CTF players enumerate SMB shares all the time. Now **you** run one. Make a new
+role, `roles/fileserver/`, that:
+
+1. Installs the `samba` package.
+2. Creates the folder `/srv/share` with a file `README.txt` inside, built from a
+   template, that says: `Welcome to the file share on <the target's hostname>`.
+3. Writes `/etc/samba/smb.conf` from a template with one share:
+
+   | Setting | Value |
+   |---|---|
+   | Share name | `labshare` |
+   | Path | `/srv/share` |
+   | Read only | yes |
+   | Guests (no password) allowed | yes |
+
+4. Checks the config **before** installing it. Samba's checker is
+   `testparm -s <file>`. (Which task in the hardening role does exactly this for SSH?)
+5. Opens port `445/tcp` in the firewall.
+6. Makes sure the `smbd` service is running and enabled, and restarts it
+   through a handler when the config changes.
+
+**Prove it (from your laptop VM):**
+```bash
+sudo apt install -y smbclient
+smbclient -L //TARGET_IP -N                              # lists "labshare"
+smbclient //TARGET_IP/labshare -N -c 'get README.txt -'  # prints the welcome line
+```
+
+**Hints:**
+- In `[global]`, guests need `map to guest = bad user`.
+- In the share, use `guest ok = yes` and `read only = yes`.
+- `man smb.conf` has everything.
+
+**Think like an attacker:** you just made an anonymous, read-only share. What
+would a CTF player look for in one? Why is "read only" so important here?
+
+---
+
+## 5. 🟡 Nightly backups
+
+Add a role, `roles/backup/`, that backs up the websites every night:
+
+| What | Value |
+|---|---|
+| Backup folder | `/var/backups/www` (owner root, mode `0700`) |
+| Cron job name | `backup websites` |
+| When | every day at **02:00** |
+| Command | `tar czf /var/backups/www/www-$(date +\%F).tar.gz /var/www` |
+
+**Prove it (on the target):**
+```bash
+sudo crontab -l     # shows "#Ansible: backup websites" and your job
+```
+Then run the command once by hand with `sudo` and check that a `.tar.gz`
+appears.
+
+**Hints:** `ansible-doc ansible.builtin.cron`. Why is there a `\` before the
+`%`? (Search "cron percent sign".)
+
+---
+
+## 6. 🏴 Stretch: test what you built
+
+Good engineers prove their work. Add checks to `tests/verify.yml` for
+challenges 2–5:
+
+- The scoreboard page on port 8080 contains `Blue Team`.
+- `id alice` includes the `ctf` and `sudo` groups.
+- `smbclient -L` from the laptop lists `labshare`. (Run it with `delegate_to: localhost`.)
+- root's crontab contains `backup websites`.
+
+`ansible-playbook tests/verify.yml` must pass. Then break something on purpose,
+for example stop smbd on the target, and watch your test catch it.
