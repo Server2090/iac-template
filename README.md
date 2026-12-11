@@ -69,7 +69,7 @@ labs/                    step-by-step labs and challenges
 ## Rules of the road
 
 1. **Settings go in `defaults/main.yml`.** Tasks never hard-code values. You
-   can override any setting at run time: `-e nginx_port=8080`.
+   can override any setting at run time: `-e nginx_port=8000`.
 2. **Never fix the server by hand.** Change the code, then run the playbook.
 3. **A second run must say `changed=0`.** If it doesn't, the code isn't
    idempotent yet.
