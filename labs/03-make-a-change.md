@@ -41,4 +41,4 @@ git log --oneline
 Git is like save points in a game. Every change to the server is now written
 down: who made it, when, and why. If something breaks, you can go back.
 
-➡️ Now try [the challenges](challenges.md).
+Now try [the challenges](challenges.md).

@@ -2,7 +2,7 @@
 # .github/workflows/ansible-ci.yml
 # A robot proofreader: on every push and pull request, GitHub starts a
 # fresh Ubuntu VM, builds a server with our playbook, and tests it.
-# A red ❌ on the pull request means "don't merge this yet".
+# A red X on the pull request means "don't merge this yet".
 
 name: Ansible CI
 

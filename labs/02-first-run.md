@@ -25,9 +25,9 @@ How to read the output:
 
 | Color | Word | Means |
 |---|---|---|
-| 🟢 green | `ok` | It was already correct. Nothing done. |
-| 🟡 yellow | `changed` | Ansible fixed something. |
-| 🔴 red | `failed` | Something broke. Read the message. |
+| green | `ok` | It was already correct. Nothing done. |
+| yellow | `changed` | Ansible fixed something. |
+| red | `failed` | Something broke. Read the message. |
 
 ## 4. Run it AGAIN
 

@@ -45,7 +45,7 @@ ssh-copy-id USER@TARGET_IP       # answer "yes", then type the target's password
 ssh USER@TARGET_IP               # should log in with NO password. Then: exit
 ```
 
-> ⚠️ Do this step before Lab 2. The playbook turns password logins **off**.
+> **Warning:** do this step before Lab 2. The playbook turns password logins **off**.
 
 ## 4. Say hello
 
@@ -53,7 +53,7 @@ ssh USER@TARGET_IP               # should log in with NO password. Then: exit
 ansible all -m ping
 ```
 
-`pong` means Ansible can reach the target and run Python on it. 🎉
+`pong` means Ansible can reach the target and run Python on it.
 
 > Every `ansible-playbook` run starts by asking `BECOME password:`. Type the
 > target user's **sudo password**. Ansible needs root to change files in `/etc`.

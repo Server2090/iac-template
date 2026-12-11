@@ -21,7 +21,7 @@ Useful everywhere:
 
 ---
 
-## 1. 🟢 Two more kernel settings
+## 1. (Easy) Two more kernel settings
 
 Add these two settings to the `sysctl_hardening` list in
 `roles/hardening/defaults/main.yml`:
@@ -42,7 +42,7 @@ automatically. Why?
 
 ---
 
-## 2. 🟡 A `users` role: accounts for your team
+## 2. (Medium) A `users` role: accounts for your team
 
 Make a new role, `roles/users/`, that creates:
 
@@ -70,7 +70,7 @@ does it.
 
 ---
 
-## 3. 🟡 A second website: the CTF scoreboard
+## 3. (Medium) A second website: the CTF scoreboard
 
 Make a new role, `roles/scoreboard/`, that serves a second site **next to** the
 first one:
@@ -116,7 +116,7 @@ nmap -Pn TARGET_IP              # 22, 80 and 8080 open
 
 ---
 
-## 4. 🔴 A file server with Samba
+## 4. (Hard) A file server with Samba
 
 CTF players enumerate SMB shares all the time. Now **you** run one. Make a new
 role, `roles/fileserver/`, that:
@@ -156,7 +156,7 @@ would a CTF player look for in one? Why is "read only" so important here?
 
 ---
 
-## 5. 🟡 Nightly backups
+## 5. (Medium) Nightly backups
 
 Add a role, `roles/backup/`, that backs up the websites every night:
 
@@ -179,7 +179,7 @@ appears.
 
 ---
 
-## 6. 🏴 Stretch: test what you built
+## 6. (Stretch) test what you built
 
 Good engineers prove their work. Add checks to `tests/verify.yml` for
 challenges 2–5:
