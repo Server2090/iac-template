@@ -68,6 +68,18 @@ labs/                    step-by-step labs and challenges
 
 ## Rules of the road
 
+This project follows the **Unix philosophy**: small pieces that each do one job
+well, joined together through plain text.
+
+| Piece | Its one job |
+|---|---|
+| a role | one service or concern (hardening, webserver, ...) |
+| a task file | one step of that role (ssh.yml, firewall.yml, ...) |
+| a task | one change, using one module |
+| `defaults/main.yml` | the settings, as plain text, and nothing else |
+| `tests/verify.yml` | only *looks*, never changes anything |
+| `scripts/test.sh` | does no work itself; just chains small tools together |
+
 1. **Settings go in `defaults/main.yml`.** Tasks never hard-code values. You
    can override any setting at run time: `-e nginx_port=8000`.
 2. **Never fix the server by hand.** Change the code, then run the playbook.

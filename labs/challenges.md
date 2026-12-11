@@ -11,6 +11,10 @@ everything you need already appears somewhere in `roles/`.
 
 Commit each challenge with Git when it works.
 
+**Build it the Unix way:** each new role does **one job**. The scoreboard role
+serves the scoreboard. It doesn't install nginx again, because the webserver
+role already does that. Settings go in `defaults/`, steps go in `tasks/`.
+
 Useful everywhere:
 - `ansible-doc <module>` shows the manual and examples for a module, e.g. `ansible-doc ansible.builtin.user`.
 - "On the target" means `ssh debian@TARGET_IP` from your laptop VM.
