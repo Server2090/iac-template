@@ -28,12 +28,12 @@ Add these two settings to the `sysctl_hardening` list in
 
 | Setting | Value | What it does |
 |---|---|---|
-| `net.ipv4.conf.all.log_martians` | `1` | Logs packets with impossible ("martian") source addresses, so spoofing attempts show up in the kernel log |
+| `kernel.yama.ptrace_scope` | `2` | Only root can attach a debugger (`gdb -p`, `strace -p`) to another process, so a hacked account can't read other programs' memory |
 | `kernel.kptr_restrict` | `2` | Hides kernel memory addresses from every user, so exploits can't read where the kernel lives |
 
 **Prove it (on the target):**
 ```bash
-sudo sysctl net.ipv4.conf.all.log_martians kernel.kptr_restrict
+sudo sysctl kernel.yama.ptrace_scope kernel.kptr_restrict
 ```
 Also run `ansible-playbook tests/verify.yml`. It checks your new settings
 automatically. Why?
